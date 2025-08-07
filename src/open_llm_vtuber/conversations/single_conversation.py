@@ -4,6 +4,7 @@ import json
 from loguru import logger
 import numpy as np
 
+from .recording_utils import save_recording
 from .conversation_utils import (
     create_batch_input,
     process_agent_output,
@@ -52,6 +53,10 @@ async def process_single_conversation(
         input_text = await process_user_input(
             user_input, context.asr_engine, websocket_send
         )
+
+        # Save the recording if the input was audio
+        if isinstance(user_input, np.ndarray):
+            save_recording(user_input, input_text)
 
         # Create batch input
         batch_input = create_batch_input(

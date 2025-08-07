@@ -4,6 +4,7 @@ import json
 from loguru import logger
 from fastapi import WebSocket
 
+from prompts.prompt_loader import load_system_prompt
 from prompts import prompt_loader
 from .live2d_model import Live2dModel
 from .asr.asr_interface import ASRInterface
@@ -139,8 +140,7 @@ class ServiceContext:
 
         # init agent from character config
         self.init_agent(
-            config.character_config.agent_config,
-            config.character_config.persona_prompt,
+            config.character_config.agent_config
         )
 
         self.init_translate(
@@ -197,19 +197,22 @@ class ServiceContext:
         else:
             logger.info("VAD already initialized with the same config.")
 
-    def init_agent(self, agent_config: AgentConfig, persona_prompt: str) -> None:
+    def init_agent(self, agent_config: AgentConfig) -> None:
         """Initialize or update the LLM engine based on agent configuration."""
         logger.info(f"Initializing Agent: {agent_config.conversation_agent_choice}")
+
+        # Always reload the system prompt
+        system_prompt = load_system_prompt()
 
         if (
             self.agent_engine is not None
             and agent_config == self.character_config.agent_config
-            and persona_prompt == self.character_config.persona_prompt
+            and system_prompt == self.system_prompt
         ):
-            logger.debug("Agent already initialized with the same config.")
+            logger.debug("Agent already initialized with the same config and system prompt.")
             return
 
-        system_prompt = self.construct_system_prompt(persona_prompt)
+        system_prompt = self.construct_system_prompt(system_prompt)
 
         # Pass avatar to agent factory
         avatar = self.character_config.avatar or ""  # Get avatar from config

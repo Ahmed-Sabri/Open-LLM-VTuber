@@ -178,4 +178,20 @@ def init_webtool_routes(default_context_cache: ServiceContext) -> APIRouter:
             logger.error(f"Error in TTS WebSocket connection: {e}")
             await websocket.close()
 
+    @router.websocket("/video-ws")
+    async def video_endpoint(websocket: WebSocket):
+        """WebSocket endpoint for video streaming"""
+        await websocket.accept()
+        logger.info("Video WebSocket connection established")
+        try:
+            while True:
+                data = await websocket.receive_bytes()
+                logger.info(f"Received video data: {len(data)} bytes")
+                # Here you would process the video data
+        except WebSocketDisconnect:
+            logger.info("Video WebSocket client disconnected")
+        except Exception as e:
+            logger.error(f"Error in video WebSocket connection: {e}")
+            await websocket.close()
+
     return router

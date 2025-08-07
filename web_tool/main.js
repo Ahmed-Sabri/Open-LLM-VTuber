@@ -20,6 +20,13 @@ const audioPlayer = document.getElementById('audioPlayer');
 const downloadAudioBtn = document.getElementById('downloadAudio');
 const audioFileInput = document.getElementById('audioFileInput');
 const uploadAudioBtn = document.getElementById('uploadAudio');
+const startCameraBtn = document.getElementById('startCamera');
+const startScreenBtn = document.getElementById('startScreen');
+const stopStreamBtn = document.getElementById('stopStream');
+const videoPlayer = document.getElementById('videoPlayer');
+
+let localStream = null;
+let videoWs = null;
 
 // File upload handler with format conversion
 uploadAudioBtn.addEventListener('click', async () => {
@@ -381,6 +388,69 @@ window.addEventListener('beforeunload', () => {
 
 // Initialize WebSocket connection
 connectWebSocket();
+connectVideoWebSocket();
+
+// Video Streaming
+startCameraBtn.addEventListener('click', () => startStream({ video: true }));
+startScreenBtn.addEventListener('click', () => startStream({ video: { mediaSource: 'screen' } }));
+stopStreamBtn.addEventListener('click', stopStream);
+
+async function startStream(constraints) {
+    try {
+        if (localStream) {
+            stopStream();
+        }
+        localStream = await navigator.mediaDevices.getUserMedia(constraints);
+        videoPlayer.srcObject = localStream;
+        startCameraBtn.disabled = true;
+        startScreenBtn.disabled = true;
+        stopStreamBtn.disabled = false;
+
+        // Send stream to backend
+        if (videoWs && videoWs.readyState === WebSocket.OPEN) {
+            const mediaRecorder = new MediaRecorder(localStream, { mimeType: 'video/webm; codecs=vp8' });
+            mediaRecorder.ondataavailable = (event) => {
+                if (event.data.size > 0) {
+                    videoWs.send(event.data);
+                }
+            };
+            mediaRecorder.start(1000); // Send data every second
+        }
+
+    } catch (error) {
+        console.error('Error starting stream:', error);
+    }
+}
+
+function stopStream() {
+    if (localStream) {
+        localStream.getTracks().forEach(track => track.stop());
+        videoPlayer.srcObject = null;
+        localStream = null;
+        startCameraBtn.disabled = false;
+        startScreenBtn.disabled = false;
+        stopStreamBtn.disabled = true;
+    }
+}
+
+function connectVideoWebSocket() {
+    const wsProtocol = window.location.protocol === 'https:' ? 'wss' : 'ws';
+    videoWs = new WebSocket(`${wsProtocol}://${window.location.host}/video-ws`);
+
+    videoWs.onopen = () => {
+        console.log('Video WebSocket connected');
+    };
+
+    videoWs.onclose = () => {
+        console.log('Video WebSocket disconnected');
+        setTimeout(connectVideoWebSocket, 5000);
+    };
+
+    videoWs.onerror = (error) => {
+        console.error('Video WebSocket error:', error);
+    };
+}
+
 
 async function fetchWithRetry(url, maxRetries = 3, retryDelay = 1000) {
     for (let i = 0; i < maxRetries; i++) {

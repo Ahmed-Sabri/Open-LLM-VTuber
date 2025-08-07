@@ -45,6 +45,19 @@ class BasicMemoryAgentConfig(I18nMixin, BaseModel):
     }
 
 
+class MCPAgentConfig(I18nMixin, BaseModel):
+    """Configuration for the MCP agent."""
+
+    mcp_server_url: str = Field(..., alias="mcp_server_url")
+
+    DESCRIPTIONS: ClassVar[Dict[str, Description]] = {
+        "mcp_server_url": Description(
+            en="URL of the MCP server",
+            zh="MCP 服务器的 URL",
+        ),
+    }
+
+
 class Mem0VectorStoreConfig(I18nMixin, BaseModel):
     """Configuration for Mem0 vector store."""
 
@@ -140,6 +153,7 @@ class AgentSettings(I18nMixin, BaseModel):
     )
     mem0_agent: Optional[Mem0Config] = Field(None, alias="mem0_agent")
     hume_ai_agent: Optional[HumeAIConfig] = Field(None, alias="hume_ai_agent")
+    mcp_agent: Optional[MCPAgentConfig] = Field(None, alias="mcp_agent")
 
     DESCRIPTIONS: ClassVar[Dict[str, Description]] = {
         "basic_memory_agent": Description(
@@ -149,6 +163,9 @@ class AgentSettings(I18nMixin, BaseModel):
         "hume_ai_agent": Description(
             en="Configuration for Hume AI agent", zh="Hume AI 代理配置"
         ),
+        "mcp_agent": Description(
+            en="Configuration for MCP agent", zh="MCP 代理配置"
+        ),
     }
 
 
@@ -156,7 +173,7 @@ class AgentConfig(I18nMixin, BaseModel):
     """This class contains all of the configurations related to agent."""
 
     conversation_agent_choice: Literal[
-        "basic_memory_agent", "mem0_agent", "hume_ai_agent"
+        "basic_memory_agent", "mem0_agent", "hume_ai_agent", "mcp_agent"
     ] = Field(..., alias="conversation_agent_choice")
     agent_settings: AgentSettings = Field(..., alias="agent_settings")
     llm_configs: StatelessLLMConfigs = Field(..., alias="llm_configs")

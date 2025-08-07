@@ -7,6 +7,7 @@ current_dir = os.path.dirname(os.path.abspath(__file__))
 PROMPT_DIR = current_dir
 PERSONA_PROMPT_DIR = os.path.join(PROMPT_DIR, "persona")
 UTIL_PROMPT_DIR = os.path.join(PROMPT_DIR, "utils")
+SYSTEM_PROMPT_FILE = os.path.join(PROMPT_DIR, "..", "..", "SYSTEM_PROMPT.md")
 
 
 def _load_file_content(file_path: str) -> str:
@@ -71,4 +72,13 @@ def load_util(util_name: str) -> str:
         return _load_file_content(util_file_path)
     except Exception as e:
         logger.error(f"Error loading util {util_name}: {e}")
+        raise
+
+
+def load_system_prompt() -> str:
+    """Load the content of the system prompt file."""
+    try:
+        return _load_file_content(SYSTEM_PROMPT_FILE)
+    except Exception as e:
+        logger.error(f"Error loading system prompt: {e}")
         raise

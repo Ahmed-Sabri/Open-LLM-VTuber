@@ -47,7 +47,7 @@ character_config:
         # examples: 
         # 'openai_compatible_llm', 'llama_cpp_llm', 'claude_llm', 'ollama_llm'
         # 'openai_llm', 'gemini_llm', 'zhipu_llm', 'deepseek_llm', 'groq_llm'
-        # 'mistral_llm'
+        # 'mistral_llm', 'mcp_agent'
         llm_provider: 'ollama_llm'
         # let ai speak as soon as the first comma is received on the first sentence
         # to reduced latency.
@@ -86,6 +86,9 @@ character_config:
         config_id: '' # Optional
         idle_timeout: 15 # How many seconds to wait before disconnecting
  
+      mcp_agent:
+        mcp_server_url: 'https://mcp-hn.fly.dev/'
+
       # MemGPT Configurations: MemGPT is temporarily removed
       ##
 

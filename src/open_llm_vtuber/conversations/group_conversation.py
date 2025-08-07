@@ -5,6 +5,7 @@ from loguru import logger
 from fastapi import WebSocket
 import numpy as np
 
+from .recording_utils import save_recording
 from .conversation_utils import (
     create_batch_input,
     process_agent_output,
@@ -181,6 +182,9 @@ async def process_group_input(
     input_text = await process_user_input(
         user_input, initiator_context.asr_engine, initiator_ws_send
     )
+    # Save the recording if the input was audio
+    if isinstance(user_input, np.ndarray):
+        save_recording(user_input, input_text)
     await broadcast_transcription(
         broadcast_func, group_members, input_text, initiator_client_uid
     )

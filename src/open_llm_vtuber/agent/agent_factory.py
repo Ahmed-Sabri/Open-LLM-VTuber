@@ -5,6 +5,7 @@ from .agents.agent_interface import AgentInterface
 from .agents.basic_memory_agent import BasicMemoryAgent
 from .stateless_llm_factory import LLMFactory as StatelessLLMFactory
 from .agents.hume_ai import HumeAIAgent
+from .agents.mcp_agent import MCPAgent
 
 
 class AgentFactory:
@@ -97,6 +98,12 @@ class AgentFactory:
                 host=settings.get("host", "api.hume.ai"),
                 config_id=settings.get("config_id"),
                 idle_timeout=settings.get("idle_timeout", 15),
+            )
+
+        elif conversation_agent_choice == "mcp_agent":
+            settings = agent_settings.get("mcp_agent", {})
+            return MCPAgent(
+                mcp_server_url=settings.get("mcp_server_url", "https://mcp-hn.fly.dev/")
             )
 
         else:
